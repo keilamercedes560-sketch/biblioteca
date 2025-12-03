@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Préstamos - Sistema de Biblioteca</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        h1 {
+            color: #667eea;
+            font-size: 2rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn:hover {
+            background: #5a67d8;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #555;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .badge-prestado {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .badge-devuelto {
+            background: #28a745;
+            color: white;
+        }
+        
+        .badge-vencido {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 0.9rem;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-color: #c3e6cb;
+        }
+        
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        .filter {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .filter a {
+            padding: 8px 15px;
+            background: #e9ecef;
+            color: #333;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        
+        .filter a.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            table {
+                font-size: 14px;
+            }
+            
+            th, td {
+                padding: 10px;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .actions {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Préstamos Registrados</h1>
+            <div>
+                <a href="/" class="btn btn-secondary">🏠 Inicio</a>
+                <a href="/prestamos/nuevo" class="btn">➕ Nuevo Préstamo</a>
+            </div>
+        </div>
+        
+        <!-- Mensajes Flash -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <!-- Filtros -->
+        <div class="filter">
+            <strong>Filtrar por estado:</strong>
+            <a href="/prestamos?estado=todos" class="{% if estado == 'todos' %}active{% endif %}">Todos</a>
+            <a href="/prestamos?estado=prestados" class="{% if estado == 'prestados' %}active{% endif %}">Prestados</a>
+        </div>
+        
+        {% if prestamos %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Libro</th>
+                    <th>Estudiante</th>
+                    <th>Fecha Préstamo</th>
+                    <th>Fecha Devolución</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for prestamo in prestamos %}
+                <tr>
+                    <td>
+                        <strong>{{ prestamo.libro_codigo }}</strong><br>
+                        {{ prestamo.titulo }}
+                    </td>
+                    <td>
+                        <strong>{{ prestamo.estudiante_codigo }}</strong><br>
+                        {{ prestamo.nombre }} {{ prestamo.apellido }}
+                    </td>
+                    <td>{{ prestamo.fecha_prestamo }}</td>
+                    <td>
+                        {% if prestamo.fecha_devolucion %}
+                            {{ prestamo.fecha_devolucion }}
+                        {% else %}
+                            <em>No devuelto</em>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if prestamo.estado == 'prestado' %}
+                            <span class="badge badge-prestado">Prestado</span>
+                        {% elif prestamo.estado == 'devuelto' %}
+                            <span class="badge badge-devuelto">Devuelto</span>
+                        {% else %}
+                            <span class="badge badge-vencido">Vencido</span>
+                        {% endif %}
+                    </td>
+                    <td class="actions">
+                        {% if prestamo.estado == 'prestado' %}
+                            <button class="btn btn-warning btn-small" onclick="devolverLibro({{ prestamo.id }})">
+                                📥 Devolver
+                            </button>
+                        {% else %}
+                            <span class="text-muted">No requiere acción</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div style="margin-top: 20px; color: #666;">
+            <strong>Total de préstamos:</strong> {{ prestamos|length }}
+        </div>
+        
+        {% else %}
+        <div class="empty-state">
+            <div>📋</div>
+            <h3>No hay préstamos registrados</h3>
+            <p>Comienza registrando un nuevo préstamo</p>
+            <a href="/prestamos/nuevo" class="btn">Registrar Primer Préstamo</a>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Modal para devolución -->
+    <div id="modalDevolucion" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center;">
+        <div style="background: white; padding: 30px; border-radius: 10px; width: 90%; max-width: 400px;">
+            <h3>📥 Registrar Devolución</h3>
+            <form id="formDevolucion" method="post">
+                <input type="hidden" id="prestamo_id" name="prestamo_id">
+                <div style="margin: 15px 0;">
+                    <label for="fecha_devolucion">Fecha de Devolución:</label>
+                    <input type="date" id="fecha_devolucion" name="fecha_devolucion" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px;">
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" onclick="cerrarModal()" class="btn btn-secondary">Cancelar</button>
+                    <button type="submit" class="btn">Registrar Devolución</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        function devolverLibro(prestamoId) {
+            document.getElementById('prestamo_id').value = prestamoId;
+            // Establecer fecha actual por defecto
+            const hoy = new Date().toISOString().split('T')[0];
+            document.getElementById('fecha_devolucion').value = hoy;
+            
+            document.getElementById('modalDevolucion').style.display = 'flex';
+        }
+        
+        function cerrarModal() {
+            document.getElementById('modalDevolucion').style.display = 'none';
+        }
+        
+        // Manejar el envío del formulario de devolución
+        document.getElementById('formDevolucion').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            fetch(`/prestamos/devolver/${formData.get('prestamo_id')}`, {
+                method: 'POST',
+                body: new URLSearchParams(formData)
+            })
+            .then(response => {
+                if (response.ok) {
+                    window.location.reload();
+                } else {
+                    alert('Error al registrar la devolución');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al registrar la devolución');
+            });
+        });
+        
+        // Cerrar modal al hacer clic fuera
+        document.getElementById('modalDevolucion').addEventListener('click', function(e) {
+            if (e.target === this) {
+                cerrarModal();
+            }
+        });
+    </script>
+</body>
+</html>

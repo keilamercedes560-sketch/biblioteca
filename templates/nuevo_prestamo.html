@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuevo Préstamo - Sistema de Biblioteca</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background: #5a67d8;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+        }
+        
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+        }
+        
+        .book-info, .student-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .book-info p, .student-info p {
+            margin: 5px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Nuevo Préstamo</h1>
+        
+        <!-- Mensajes Flash -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <form method="post">
+            <div class="form-group">
+                <label for="libro_id">Seleccionar Libro *</label>
+                <select id="libro_id" name="libro_id" required onchange="mostrarInfoLibro(this)">
+                    <option value="">-- Seleccionar libro --</option>
+                    {% for libro in libros %}
+                    <option value="{{ libro.id }}" data-disponibles="{{ libro.disponibles }}" 
+                            data-titulo="{{ libro.titulo }}" data-autor="{{ libro.autor }}">
+                        {{ libro.codigo }} - {{ libro.titulo }} (Disponibles: {{ libro.disponibles }})
+                    </option>
+                    {% endfor %}
+                </select>
+                <div id="info-libro" class="book-info" style="display: none;">
+                    <!-- Aquí se mostrará la información del libro -->
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="estudiante_id">Seleccionar Estudiante *</label>
+                <select id="estudiante_id" name="estudiante_id" required onchange="mostrarInfoEstudiante(this)">
+                    <option value="">-- Seleccionar estudiante --</option>
+                    {% for estudiante in estudiantes %}
+                    <option value="{{ estudiante.id }}" data-carrera="{{ estudiante.carrera }}" 
+                            data-semestre="{{ estudiante.semestre }}">
+                        {{ estudiante.codigo }} - {{ estudiante.nombre }} {{ estudiante.apellido }}
+                    </option>
+                    {% endfor %}
+                </select>
+                <div id="info-estudiante" class="student-info" style="display: none;">
+                    <!-- Aquí se mostrará la información del estudiante -->
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="fecha_prestamo">Fecha de Préstamo *</label>
+                <input type="date" id="fecha_prestamo" name="fecha_prestamo" required value="{{ hoy }}">
+            </div>
+            
+            <button type="submit" class="btn">📋 Registrar Préstamo</button>
+        </form>
+        
+        <a href="/prestamos" class="btn btn-secondary">← Volver a Préstamos</a>
+    </div>
+    
+    <script>
+        // Mostrar fecha actual por defecto
+        const hoy = new Date().toISOString().split('T')[0];
+        document.getElementById('fecha_prestamo').value = hoy;
+        
+        function mostrarInfoLibro(select) {
+            const infoDiv = document.getElementById('info-libro');
+            const selectedOption = select.options[select.selectedIndex];
+            
+            if (selectedOption.value) {
+                const titulo = selectedOption.getAttribute('data-titulo');
+                const autor = selectedOption.getAttribute('data-autor');
+                const disponibles = selectedOption.getAttribute('data-disponibles');
+                
+                infoDiv.innerHTML = `
+                    <p><strong>Libro seleccionado:</strong> ${titulo}</p>
+                    <p><strong>Autor:</strong> ${autor}</p>
+                    <p><strong>Ejemplares disponibles:</strong> ${disponibles}</p>
+                `;
+                infoDiv.style.display = 'block';
+            } else {
+                infoDiv.style.display = 'none';
+            }
+        }
+        
+        function mostrarInfoEstudiante(select) {
+            const infoDiv = document.getElementById('info-estudiante');
+            const selectedOption = select.options[select.selectedIndex];
+            
+            if (selectedOption.value) {
+                const carrera = selectedOption.getAttribute('data-carrera');
+                const semestre = selectedOption.getAttribute('data-semestre');
+                
+                infoDiv.innerHTML = `
+                    <p><strong>Carrera:</strong> ${carrera || 'No especificada'}</p>
+                    <p><strong>Semestre:</strong> ${semestre || 'No especificado'}</p>
+                `;
+                infoDiv.style.display = 'block';
+            } else {
+                infoDiv.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

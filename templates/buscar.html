@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscar - Sistema de Biblioteca</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        h1 {
+            color: #667eea;
+            font-size: 2rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn:hover {
+            background: #5a67d8;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .search-box {
+            margin-bottom: 30px;
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-form input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .search-form input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .results-section {
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #555;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .empty-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .empty-results i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        .disponible {
+            color: #28a745;
+            font-weight: 600;
+        }
+        
+        .agotado {
+            color: #dc3545;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            table {
+                font-size: 14px;
+            }
+            
+            th, td {
+                padding: 10px;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .search-form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Buscar en el Sistema</h1>
+            <div>
+                <a href="/" class="btn btn-secondary">🏠 Inicio</a>
+            </div>
+        </div>
+        
+        <!-- Formulario de búsqueda -->
+        <div class="search-box">
+            <form method="get" action="/buscar" class="search-form">
+                <input type="text" name="q" value="{{ query }}" placeholder="Buscar libros, estudiantes, autores..." required>
+                <button type="submit" class="btn">Buscar</button>
+            </form>
+            <p style="margin-top: 10px; color: #666;">
+                Busca por título, autor, código de libro, nombre de estudiante, etc.
+            </p>
+        </div>
+        
+        <!-- Resultados -->
+        {% if query %}
+            <!-- Resultados de libros -->
+            {% if libros %}
+            <div class="results-section">
+                <div class="section-title">
+                    <span>📚 Libros encontrados ({{ libros|length }})</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Título</th>
+                            <th>Autor</th>
+                            <th>Editorial</th>
+                            <th>Disponibles</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for libro in libros %}
+                        <tr>
+                            <td><strong>{{ libro.codigo }}</strong></td>
+                            <td>{{ libro.titulo }}</td>
+                            <td>{{ libro.autor }}</td>
+                            <td>{{ libro.editorial }}</td>
+                            <td>{{ libro.disponibles }} / {{ libro.cantidad }}</td>
+                            <td>
+                                {% if libro.disponibles > 0 %}
+                                    <span class="disponible">✅ Disponible</span>
+                                {% else %}
+                                    <span class="agotado">❌ Agotado</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+            
+            <!-- Resultados de estudiantes -->
+            {% if estudiantes %}
+            <div class="results-section">
+                <div class="section-title">
+                    <span>👥 Estudiantes encontrados ({{ estudiantes|length }})</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Nombre</th>
+                            <th>Apellido</th>
+                            <th>Carrera</th>
+                            <th>Semestre</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for estudiante in estudiantes %}
+                        <tr>
+                            <td><strong>{{ estudiante.codigo }}</strong></td>
+                            <td>{{ estudiante.nombre }}</td>
+                            <td>{{ estudiante.apellido }}</td>
+                            <td>{{ estudiante.carrera }}</td>
+                            <td>{{ estudiante.semestre }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+            
+            <!-- Sin resultados -->
+            {% if not libros and not estudiantes %}
+            <div class="empty-results">
+                <div>🔍</div>
+                <h3>No se encontraron resultados para "{{ query }}"</h3>
+                <p>Intenta con otros términos de búsqueda</p>
+            </div>
+            {% endif %}
+        {% else %}
+            <div class="empty-results">
+                <div>🔍</div>
+                <h3>Busca en el sistema</h3>
+                <p>Escribe lo que quieres buscar en el campo superior</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
